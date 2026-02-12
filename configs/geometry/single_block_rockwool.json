@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "units": "cm",
+  "name": "single_block_rockwool",
+  "elements": [
+    {
+      "type": "block",
+      "name": "geopolymer_core",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "shell",
+      "name": "outer_shell",
+      "params": {
+        "target": "geopolymer_core",
+        "thickness": 10.0,
+        "material": "knauf_fkds_50mm",
+        "apply_faces": [
+          "+x",
+          "-x",
+          "+y",
+          "-y",
+          "+z",
+          "-z"
+        ],
+        "gap": 0.0
+      }
+    }
+  ]
+}

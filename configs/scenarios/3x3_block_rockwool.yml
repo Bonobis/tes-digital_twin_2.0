@@ -1,0 +1,41 @@
+version: 1
+name: 3x3_block_rockwool
+geometry_file: ../geometry/3x3_block_rockwool.json
+materials_file: ../../materials.json
+description: 3x3 block array with 10 cm FIBRANgeo B-570-YM stonewool shell; central block has no heater; thermocouple probes T1-T4.
+mesh:
+  global_size_mm: 10
+  rod_refinement_mm: 2.0
+heater:
+  name: nichrome
+  max_temperature_c: 700
+  ramp_seconds: 300
+  turn_off_seconds: 10800
+boundaries:
+  - region: outer_shell
+    type: convection
+    value: 26.2
+    h_coeff: 12.0
+    emissivity: 0.9
+  - region: outer_shell
+    type: convection
+    value: 26.2
+    h_coeff: 16.0
+    emissivity: 0.9
+    faces: ["+z"]
+measurements:
+  - name: T1
+    position: [10, 25, 12.5]
+    units: cm
+  - name: T2
+    position: [17.5, 10, 12.5]
+    units: cm
+  - name: T3
+    position: [10, 15, 12.5]
+    units: cm
+  - name: T4
+    position: [0, 15, 12.5]
+    units: cm
+total_time_s: 86400
+dt_s: 120
+ 

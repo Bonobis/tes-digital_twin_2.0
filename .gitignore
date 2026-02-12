@@ -7,6 +7,7 @@ __pycache__/
 # Environments
 .venv/
 .env/
+.thermal-twin-venv/
 
 # Build/packaging
 *.egg-info/

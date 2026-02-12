@@ -1,0 +1,31 @@
+version: 1
+name: double_block_rockwool
+geometry_file: ../geometry/double_block_rockwool.json
+materials_file: ../../materials.json
+description: Two adjacent blocks with large-face contact, heaters in each block, 10 cm KNAUF rockwool shell, and an interface probe.
+mesh:
+  global_size_mm: 10
+  rod_refinement_mm: 2.0
+heater:
+  name: nichrome
+  max_temperature_c: 550
+  ramp_seconds: 660
+  turn_off_seconds: 25880
+boundaries:
+  - region: outer_shell
+    type: convection
+    value: 26
+    h_coeff: 17.0
+    emissivity: 0.9
+  - region: outer_shell
+    type: convection
+    value: 26.2
+    h_coeff: 23.0
+    emissivity: 0.9
+    faces: ["+z"]
+measurements:
+  - name: interface_center
+    position: [10, 5, 12.5]
+    units: cm
+total_time_s: 25880
+dt_s: 20

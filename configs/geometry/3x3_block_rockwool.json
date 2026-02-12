@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "units": "cm",
+  "name": "3x3_block_rockwool",
+  "elements": [
+    {
+      "type": "block",
+      "name": "stack_union",
+      "params": {
+        "size": [
+          30,
+          30,
+          25
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "role": "container"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_0_0",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_0_0",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_0_0",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_0_1",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          10,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_0_1",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          5,
+          15,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_0_1",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          5,
+          15,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_0_2",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          20,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_0_2",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          5,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_0_2",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          5,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_1_0",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          10,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_1_0",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          15,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_1_0",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          15,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_1_1",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          10,
+          10,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_1_2",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          10,
+          20,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_1_2",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          15,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_1_2",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          15,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_2_0",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          20,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_2_0",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          25,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_2_0",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          25,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_2_1",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          20,
+          10,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_2_1",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          25,
+          15,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_2_1",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          25,
+          15,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "block",
+      "name": "block_2_2",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          20,
+          20,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_2_2",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          25,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_2_2",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          25,
+          25,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "shell",
+      "name": "outer_shell",
+      "params": {
+        "target": "stack_union",
+        "thickness": 10.0,
+        "material": "fibran_geo_b_570_ym",
+        "apply_faces": [
+          "+x",
+          "-x",
+          "+y",
+          "-y",
+          "+z",
+          "-z"
+        ],
+        "gap": 0.0
+      }
+    }
+  ]
+}

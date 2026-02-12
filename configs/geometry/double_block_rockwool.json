@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "units": "cm",
+  "name": "double_block_rockwool",
+  "elements": [
+    {
+      "type": "block",
+      "name": "stack_union",
+      "params": {
+        "size": [
+          20,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "role": "container"
+      }
+    },
+    {
+      "type": "block",
+      "name": "geopolymer_core_bottom",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "block",
+      "name": "geopolymer_core_top",
+      "params": {
+        "size": [
+          10,
+          10,
+          25
+        ],
+        "origin": [
+          10,
+          0,
+          0
+        ],
+        "material": "geopolymer"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_bottom",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_bottom",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          5,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_rod_top",
+      "params": {
+        "radius": 0.8,
+        "height": 25,
+        "center": [
+          15,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "nichrome",
+        "role": "heater"
+      }
+    },
+    {
+      "type": "cylinder",
+      "name": "heater_bedding_top",
+      "params": {
+        "radius": 1.0,
+        "height": 25,
+        "center": [
+          15,
+          5,
+          12.5
+        ],
+        "axis": "z",
+        "material": "brick_powder",
+        "role": "heater_bedding"
+      }
+    },
+    {
+      "type": "shell",
+      "name": "outer_shell",
+      "params": {
+        "target": "stack_union",
+        "thickness": 10.0,
+        "material": "knauf_fkds_50mm",
+        "apply_faces": [
+          "+x",
+          "-x",
+          "+y",
+          "-y",
+          "+z",
+          "-z"
+        ],
+        "gap": 0.0
+      }
+    }
+  ]
+}
