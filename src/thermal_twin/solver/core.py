@@ -1,18 +1,20 @@
 """FiPy-based heat diffusion solver."""
+
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional, Sequence
+from typing import Any
 
 import numpy as np
-from packaging.version import Version
 from fipy import CellVariable
 from fipy.meshes import gmshMesh
 from fipy.meshes.gmshMesh import Gmsh3D
+from fipy.solvers.scipy import LinearPCGSolver
 from fipy.terms import DiffusionTerm, TransientTerm
 from fipy.terms.explicitSourceTerm import _ExplicitSourceTerm
 from fipy.terms.implicitSourceTerm import ImplicitSourceTerm
-from fipy.solvers.scipy import LinearPCGSolver
+from packaging.version import Version
 
 from ..geometry import GeometrySpec
 from ..materials import MaterialCatalog
@@ -43,7 +45,7 @@ class HeaterContext:
     mask: Any | None
     max_temp: float
     ramp_seconds: float
-    turn_off_s: Optional[float]
+    turn_off_s: float | None
     ambient: float
 
     def temperature(self, time_s: float) -> float:
@@ -72,7 +74,7 @@ class HeatSolver:
         scenario: ScenarioConfig,
         settings: SolverSettings,
         probes: Sequence[ProbeDefinition] | None = None,
-        telemetry: Callable[[Dict[str, Any]], None] | None = None,
+        telemetry: Callable[[dict[str, Any]], None] | None = None,
     ):
         self.mesh_result = mesh
         self.geometry = geometry
@@ -82,11 +84,7 @@ class HeatSolver:
         self.probes = list(probes or [])
         self.telemetry = telemetry
         self.mesh_degenerate_faces = 0
-        self.element_materials = {
-            element.name: element.material
-            for element in geometry.elements
-            if element.material
-        }
+        self.element_materials = {element.name: element.material for element in geometry.elements if element.material}
         self.ambient_temp = self._infer_ambient_temperature()
         self._probe_cells: list[int] = []
         self._linear_solver = LinearPCGSolver(tolerance=1e-10, iterations=2000)
@@ -129,17 +127,14 @@ class HeatSolver:
         time = 0.0
         steps = 0
         temperature.updateOld()
-        probe_max: Dict[str, float] = {probe.name: self.ambient_temp for probe in self.probes}
+        probe_max: dict[str, float] = {probe.name: self.ambient_temp for probe in self.probes}
         self._emit_telemetry(
             {
                 "event": "start",
                 "total_time": total_time,
                 "dt": dt,
                 "cells": mesh.numberOfCells,
-                "probes": [
-                    {"name": probe.name, "position_m": probe.position}
-                    for probe in self.probes
-                ],
+                "probes": [{"name": probe.name, "position_m": probe.position} for probe in self.probes],
             }
         )
 
@@ -170,7 +165,7 @@ class HeatSolver:
 
         values = np.array(temperature.value)
         probe_final = self._collect_probe_values(values)
-        result: Dict[str, Any] = {
+        result: dict[str, Any] = {
             "steps": steps,
             "dt": self.settings.dt,
             "total_time": total_time,
@@ -184,9 +179,7 @@ class HeatSolver:
             "mesh_zero_distance_faces": self.mesh_degenerate_faces,
             "probe_final_temperatures": probe_final,
             "probe_max_temperatures": probe_max,
-            "probe_definitions": [
-                {"name": probe.name, "position_m": probe.position} for probe in self.probes
-            ],
+            "probe_definitions": [{"name": probe.name, "position_m": probe.position} for probe in self.probes],
         }
         self._emit_telemetry({"event": "finish", "result": result})
         return result
@@ -225,7 +218,7 @@ class HeatSolver:
             return float(self.scenario.boundaries[0].value)
         return 25.0
 
-    def _build_material_fields(self, mesh: Gmsh3D) -> Dict[str, np.ndarray]:
+    def _build_material_fields(self, mesh: Gmsh3D) -> dict[str, np.ndarray]:
         num_cells = mesh.numberOfCells
         rho = np.zeros(num_cells)
         cp = np.zeros(num_cells)
@@ -282,7 +275,7 @@ class HeatSolver:
             raise ValueError(f"Material '{material}' missing property '{field}'")
         return value
 
-    def _get_optional_property(self, material: str, field: str, temperature: float) -> Optional[float]:
+    def _get_optional_property(self, material: str, field: str, temperature: float) -> float | None:
         try:
             return self.catalog.get_property(material, field, temperature)
         except KeyError:
@@ -319,10 +312,10 @@ class HeatSolver:
                 magnitudes = np.linalg.norm(face_norms, axis=0)
                 for face_label in boundary.faces:
                     label = face_label.strip().lower()
-                    axis = {"x":0,"y":1,"z":2}.get(label[-1]) if label else None
+                    axis = {"x": 0, "y": 1, "z": 2}.get(label[-1]) if label else None
                     if axis is None:
                         continue
-                    sign = 1.0 if label.startswith('+') else -1.0 if label.startswith('-') else None
+                    sign = 1.0 if label.startswith("+") else -1.0 if label.startswith("-") else None
                     if sign is None:
                         continue
                     comp = face_norms[axis]
@@ -332,7 +325,7 @@ class HeatSolver:
                 continue
             region_cells = self._region_cell_mask(mesh, boundary.region)
             btype = boundary.type.lower()
-            emissivity_used: Optional[float] = None
+            emissivity_used: float | None = None
             area_sum = float(face_areas[mask].sum())
             if btype in {"convection", "radiation"}:
                 if boundary.h_coeff is None:
@@ -342,7 +335,7 @@ class HeatSolver:
                     emissivity = getattr(boundary, "emissivity", None)
                     emissivity_used = float(emissivity) if emissivity is not None else 0.9
                     t_k = float(boundary.value) + 273.15
-                    h_total += 4.0 * sigma * emissivity_used * (t_k ** 3)
+                    h_total += 4.0 * sigma * emissivity_used * (t_k**3)
                 _ = k_safe  # keep reference to conductivity for clarity
                 for face_idx in np.nonzero(mask)[0]:
                     cells = face_cells[:, face_idx]
@@ -407,7 +400,7 @@ class HeatSolver:
                 return filtered
         return mask
 
-    def _region_cell_mask(self, mesh: Gmsh3D, region: str) -> Optional[np.ndarray]:
+    def _region_cell_mask(self, mesh: Gmsh3D, region: str) -> np.ndarray | None:
         mask = self._cell_mask(mesh, region)
         material = self.element_materials.get(region)
         if material:
@@ -416,7 +409,7 @@ class HeatSolver:
                 mask = material_mask if mask is None else (mask | material_mask)
         return mask
 
-    def _select_boundary_cell(self, cells: np.ndarray, region_mask: Optional[np.ndarray]) -> int:
+    def _select_boundary_cell(self, cells: np.ndarray, region_mask: np.ndarray | None) -> int:
         if region_mask is not None:
             for cell in cells:
                 if region_mask[int(cell)]:
@@ -445,7 +438,7 @@ class HeatSolver:
             ambient=self.ambient_temp,
         )
 
-    def _cell_mask(self, mesh: Gmsh3D, name: Optional[str]):
+    def _cell_mask(self, mesh: Gmsh3D, name: str | None):
         if not name:
             return None
         var = mesh.physicalCells.get(name)
@@ -453,17 +446,17 @@ class HeatSolver:
             return None
         return np.array(var.value, dtype=bool)
 
-    def _collect_probe_values_from_variable(self, temperature: CellVariable) -> Dict[str, float]:
+    def _collect_probe_values_from_variable(self, temperature: CellVariable) -> dict[str, float]:
         if not self.probes or not self._probe_cells:
             return {}
         values = np.asarray(temperature.value)
         return self._collect_probe_values(values)
 
-    def _collect_probe_values(self, values: np.ndarray) -> Dict[str, float]:
+    def _collect_probe_values(self, values: np.ndarray) -> dict[str, float]:
         if not self.probes or not self._probe_cells:
             return {}
-        data: Dict[str, float] = {}
-        for probe, idx in zip(self.probes, self._probe_cells):
+        data: dict[str, float] = {}
+        for probe, idx in zip(self.probes, self._probe_cells, strict=False):
             data[probe.name] = float(values[idx])
         return data
 
@@ -483,7 +476,7 @@ class HeatSolver:
             indices.append(idx)
         self._probe_cells = indices
 
-    def _emit_telemetry(self, payload: Dict[str, Any]) -> None:
+    def _emit_telemetry(self, payload: dict[str, Any]) -> None:
         if self.telemetry is not None:
             self.telemetry(payload)
 

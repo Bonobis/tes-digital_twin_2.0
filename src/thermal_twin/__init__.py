@@ -1,4 +1,5 @@
 """Thermal Twin core package."""
+
 from importlib.metadata import PackageNotFoundError, version
 
 try:

@@ -1,4 +1,4 @@
-﻿version: 1
+version: 1
 name: 4_blocks_naked
 geometry_file: ../geometry/4_blocks_naked.json
 materials_file: ../../materials.json

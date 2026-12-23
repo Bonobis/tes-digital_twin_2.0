@@ -2,7 +2,7 @@ version: 1
 name: baseline_single_layer
 geometry_file: ../geometry/baseline_block_1L.json
 materials_file: ../../materials.json
-description: Baseline geopolymer block with single insulation layer and heater ramp to 600C.
+description: Baseline geopolymer block with single insulation layer and heater ramp to 550 C.
 mesh:
   global_size_mm: 10
   rod_refinement_mm: 2.0

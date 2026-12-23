@@ -8,10 +8,10 @@ from .elements import (
 )
 
 __all__ = [
-    "GeometryElement",
-    "GeometrySpec",
+    "BoundingBox",
     "BuildContext",
     "ElementRecord",
-    "BoundingBox",
+    "GeometryElement",
+    "GeometrySpec",
     "_collect_points_from_dimtags",
 ]

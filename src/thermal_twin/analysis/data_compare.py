@@ -1,4 +1,5 @@
 """Data ingestion + RMSE calculations."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -21,4 +22,4 @@ class DataComparator:
         diff = sim_aligned.subtract(exp_aligned)
         squared = diff.pow(2.0)
         mse = float(squared.to_numpy().mean())
-        return mse ** 0.5
+        return mse**0.5

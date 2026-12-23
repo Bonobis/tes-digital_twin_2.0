@@ -1,4 +1,4 @@
-﻿version: 1
+version: 1
 name: baseline_2L
 geometry_file: ../geometry/baseline_block_2L.json
 materials_file: ../../materials.json

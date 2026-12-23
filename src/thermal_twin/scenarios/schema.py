@@ -1,19 +1,19 @@
-﻿"""Pydantic models describing scenario configuration."""
+"""Pydantic models describing scenario configuration."""
+
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
 
-def _default_mesh_controls() -> "MeshControls":
+def _default_mesh_controls() -> MeshControls:
     return MeshControls()  # pyright: ignore[reportCallIssue]
 
 
 class MeshControls(BaseModel):
     global_size_mm: float = Field(5.0, ge=0.1)
-    rod_refinement_mm: Optional[float] = Field(None, ge=0.05)
+    rod_refinement_mm: float | None = Field(None, ge=0.05)
     min_quality: float = Field(0.1, ge=0.0, le=1.0)
 
 
@@ -21,10 +21,10 @@ class HeaterSchedule(BaseModel):
     name: str
     max_temperature_c: float
     ramp_minutes: float = 30.0
-    ramp_seconds: Optional[float] = None
-    turn_off_seconds: Optional[float] = None
-    turn_off_minutes: Optional[float] = None
-    turn_off_hours: Optional[float] = None
+    ramp_seconds: float | None = None
+    turn_off_seconds: float | None = None
+    turn_off_minutes: float | None = None
+    turn_off_hours: float | None = None
 
     @property
     def ramp_s(self) -> float:
@@ -33,7 +33,7 @@ class HeaterSchedule(BaseModel):
         return max(0.0, float(self.ramp_minutes) * 60.0)
 
     @property
-    def turn_off_s(self) -> Optional[float]:
+    def turn_off_s(self) -> float | None:
         if self.turn_off_seconds is not None:
             return float(self.turn_off_seconds)
         if self.turn_off_minutes is not None:
@@ -47,9 +47,9 @@ class BoundaryCondition(BaseModel):
     region: str
     type: str
     value: float
-    h_coeff: Optional[float] = None
-    emissivity: Optional[float] = None
-    faces: Optional[list[str]] = None
+    h_coeff: float | None = None
+    emissivity: float | None = None
+    faces: list[str] | None = None
 
 
 class MeasurementProbe(BaseModel):
@@ -77,7 +77,7 @@ class ScenarioConfig(BaseModel):
         return value.expanduser()
 
     @classmethod
-    def from_file(cls, path: Path) -> "ScenarioConfig":
+    def from_file(cls, path: Path) -> ScenarioConfig:
         import yaml
 
         data = yaml.safe_load(Path(path).read_text())
@@ -87,4 +87,3 @@ class ScenarioConfig(BaseModel):
         if "materials_file" in data and not Path(data["materials_file"]).is_absolute():
             data["materials_file"] = base / data["materials_file"]
         return cls(**data)
-

@@ -1,24 +1,29 @@
 # Python artifacts
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
 
 # Environments
 .venv/
 .env/
 .thermal-twin-venv/
 
-# Build/packaging
-*.egg-info/
-dist/
-build/
-
 # IDE
 .vscode/
 *.code-workspace
 .idea/
 
-# Data/logs
+# Generated meshes, telemetry and logs
 outputs/
 logs/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

@@ -1,16 +1,16 @@
-﻿r"""Render a VTU/VTK mesh with stable colors per physical region.
+r"""Render a VTU/VTK mesh with stable colors per physical region.
 
 This is meant for quickly generating consistent-looking figures from gmsh/meshio
 exports, since default renderers can assign arbitrary colors per block.
 
 Usage:
-  .\.venv\Scripts\python scripts\color_preview.py outputs/meshes/4_blocks_naked.vtu --png publication/figures/4_blocks_naked_mesh.png
+  python scripts/color_preview.py outputs/meshes/4_blocks_naked.vtu --png docs/figures/mesh_4_blocks_naked.png
 """
+
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Dict
 
 import meshio
 import numpy as np
@@ -18,19 +18,18 @@ import pyvista as pv
 import yaml
 
 # Color by physical-group name (typically material names for tetra groups)
-DEFAULT_COLORS: Dict[str, str] = {
+DEFAULT_COLORS: dict[str, str] = {
     # Materials
-    "geopolymer": "#d97706",        # orange
-    "geopolymer_uncured": "#facc15",    # bright yellow
-    "brick_powder": "#8b5a2b",          # brown
-    "nichrome": "#6b7280",              # gray
-    "stainless_steel": "#9ca3af",       # light gray
-    "silica_blanket": "#34d399",        # green
-    "rockwool": "#22c55e",              # green
-    "knauf_fkds_50mm": "#22c55e",       # green
-    "fibran_geo_b_570_ym": "#22c55e",   # green
-    "air_gap": "#38bdf8",               # light blue
-
+    "geopolymer": "#d97706",  # orange
+    "geopolymer_uncured": "#facc15",  # bright yellow
+    "brick_powder": "#8b5a2b",  # brown
+    "nichrome": "#6b7280",  # gray
+    "stainless_steel": "#9ca3af",  # light gray
+    "silica_blanket": "#34d399",  # green
+    "rockwool": "#22c55e",  # green
+    "knauf_fkds_50mm": "#22c55e",  # green
+    "fibran_geo_b_570_ym": "#22c55e",  # green
+    "air_gap": "#38bdf8",  # light blue
     # Element names (fallback if tetra physical groups are element-tagged)
     "geopolymer_core": "#d97706",
     "heater_bedding": "#8b5a2b",
@@ -41,7 +40,7 @@ DEFAULT_COLORS: Dict[str, str] = {
     "fibran_geo_b_570_ym_shell": "#22c55e",
 }
 
-DEFAULT_OPACITY: Dict[str, float] = {
+DEFAULT_OPACITY: dict[str, float] = {
     "knauf_fkds_50mm": 0.05,
     "fibran_geo_b_570_ym": 0.05,
     "rockwool": 0.05,
@@ -64,7 +63,7 @@ EDGE_MATERIALS = {
     "geopolymer_core",
 }
 
-DISPLAY_NAMES: Dict[str, str] = {
+DISPLAY_NAMES: dict[str, str] = {
     "nichrome": "heater rod",
     "heater_rod": "heater rod",
     "brick_powder": "heater bedding",
@@ -95,6 +94,7 @@ def build_tag_name_map(mesh: meshio.Mesh) -> dict[int, str]:
     for name, (idx, _dim) in mesh.field_data.items():
         mapping[int(idx)] = name
     return mapping
+
 
 def load_tag_name_map(mesh_path: Path, mesh: meshio.Mesh) -> dict[int, str]:
     mapping = build_tag_name_map(mesh)
@@ -146,7 +146,7 @@ def main() -> None:
 
     unique_ids = sorted(set(int(x) for x in phys_arr))
     palette = ["#ef4444", "#3b82f6", "#22c55e", "#a855f7", "#f59e0b", "#06b6d4", "#94a3b8"]
-    lut: Dict[int, str] = {}
+    lut: dict[int, str] = {}
     for idx, rid in enumerate(unique_ids):
         name = tag_to_name.get(rid, f"id_{rid}")
         color = DEFAULT_COLORS.get(name)
@@ -211,12 +211,13 @@ def main() -> None:
                     geom = yaml.safe_load(geom_file.read_text())
                 except Exception:
                     import json
+
                     geom = json.loads(geom_file.read_text())
                 elements = geom.get("elements") or []
                 blocks = [
-                    e for e in elements
-                    if e.get("type") == "block"
-                    and (e.get("params") or {}).get("material") == "geopolymer"
+                    e
+                    for e in elements
+                    if e.get("type") == "block" and (e.get("params") or {}).get("material") == "geopolymer"
                 ]
                 if blocks:
                     xs = []
@@ -227,13 +228,16 @@ def main() -> None:
                         params = blk.get("params") or {}
                         origin = params.get("origin") or [0, 0, 0]
                         size = params.get("size") or [0, 0, 0]
-                        xs.append(origin[0]); ys.append(origin[1]); zs.append(origin[2]); sizes.append(size)
+                        xs.append(origin[0])
+                        ys.append(origin[1])
+                        zs.append(origin[2])
+                        sizes.append(size)
                         xs.append(origin[0] + size[0])
                         ys.append(origin[1] + size[1])
                         zs.append(origin[2] + size[2])
                     min_x, max_x = min(xs), max(xs)
                     min_y, max_y = min(ys), max(ys)
-                    min_z, max_z = min(zs), max(zs)
+                    max_z = max(zs)
                     scale = 1e-2
                     if args.slice_z is not None:
                         z_plane_m = float(args.slice_z)
@@ -242,13 +246,17 @@ def main() -> None:
                         z_plane_cm = float(max_z)
                         z_plane_m = z_plane_cm * scale
                     # Determine grid lines from unique origins and extents
-                    x_lines = sorted(set([min_x, max_x] + [((b.get("params") or {}).get("origin") or [0,0,0])[0] for b in blocks]))
-                    y_lines = sorted(set([min_y, max_y] + [((b.get("params") or {}).get("origin") or [0,0,0])[1] for b in blocks]))
+                    x_lines = sorted(
+                        set([min_x, max_x] + [((b.get("params") or {}).get("origin") or [0, 0, 0])[0] for b in blocks])
+                    )
+                    y_lines = sorted(
+                        set([min_y, max_y] + [((b.get("params") or {}).get("origin") or [0, 0, 0])[1] for b in blocks])
+                    )
                     # Add boundary lines at origin+size too
                     for blk in blocks:
                         params = blk.get("params") or {}
-                        origin = params.get("origin") or [0,0,0]
-                        size = params.get("size") or [0,0,0]
+                        origin = params.get("origin") or [0, 0, 0]
+                        size = params.get("size") or [0, 0, 0]
                         x_lines.append(origin[0] + size[0])
                         y_lines.append(origin[1] + size[1])
                     x_lines = sorted(set(x_lines))

@@ -1,20 +1,20 @@
 """Quick telemetry reader/plotter for NDJSON outputs."""
+
 from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
-from typing import Dict, List
 import re
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 
-def load_steps(path: Path) -> Dict[str, List[float]]:
+def load_steps(path: Path) -> dict[str, list[float]]:
     """Load probe data and time from an NDJSON telemetry file."""
-    times: List[float] = []
-    probes: Dict[str, List[float]] = {}
+    times: list[float] = []
+    probes: dict[str, list[float]] = {}
     with path.open() as fh:
         for line in fh:
             try:
@@ -57,11 +57,11 @@ def plot_file(
     for name in sorted(data.keys(), key=_series_sort_key):
         series = data[name]
         if len(series) != len(times):
-            series = series[-len(times):]
+            series = series[-len(times) :]
         plt.plot(times, series, label=name)
     xlabel = "time (h)" if time_units == "h" else "time (s)"
     plt.xlabel(xlabel)
-    plt.ylabel("temperature (?C)")
+    plt.ylabel("temperature (\u00b0C)")
     plt.legend()
     if title:
         plt.title(path.name)

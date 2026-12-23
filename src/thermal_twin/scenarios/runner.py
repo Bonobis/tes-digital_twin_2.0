@@ -1,8 +1,9 @@
-
 """Scenario orchestration glue between configs, meshing, and solver."""
+
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from ..geometry import GeometrySpec
 from ..geometry.elements import UNIT_SCALES

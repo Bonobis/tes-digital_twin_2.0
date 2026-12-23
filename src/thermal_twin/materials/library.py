@@ -1,4 +1,5 @@
 """Material catalog + interpolation helpers."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,7 +16,7 @@ class MaterialCatalog:
         self._data = data
 
     @classmethod
-    def from_file(cls, path: Path) -> "MaterialCatalog":
+    def from_file(cls, path: Path) -> MaterialCatalog:
         return cls(yaml.safe_load(Path(path).read_text()))
 
     def get_property(self, material: str, field: str, temperature: float) -> float:

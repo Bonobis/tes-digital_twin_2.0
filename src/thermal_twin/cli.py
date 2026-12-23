@@ -1,11 +1,13 @@
 """Command-line entry points for the thermal twin package."""
+
 from __future__ import annotations
 
 import json
 from collections import defaultdict
+from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any
 
 import meshio
 import typer
@@ -28,19 +30,19 @@ def _prepare_output_path(path: Path, label: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 
-def _build_dispatcher(sinks: list[Callable[[Dict[str, Any]], None]]):
+def _build_dispatcher(sinks: list[Callable[[dict[str, Any]], None]]):
     if not sinks:
         return None
 
-    def _dispatch(event: Dict[str, Any]) -> None:
+    def _dispatch(event: dict[str, Any]) -> None:
         for sink in sinks:
             sink(event)
 
     return _dispatch
 
 
-def _file_sink(handle) -> Callable[[Dict[str, Any]], None]:
-    def _sink(event: Dict[str, Any]) -> None:
+def _file_sink(handle) -> Callable[[dict[str, Any]], None]:
+    def _sink(event: dict[str, Any]) -> None:
         handle.write(json.dumps(event) + "\n")
         handle.flush()
 
@@ -71,7 +73,7 @@ def _probe_plot_sink():
         fig.canvas.draw()
         fig.canvas.flush_events()
 
-    def _sink(event: Dict[str, Any]) -> None:
+    def _sink(event: dict[str, Any]) -> None:
         if event.get("event") != "step":
             return
         t = event.get("time")
@@ -87,18 +89,20 @@ def _probe_plot_sink():
 
     def _close() -> None:
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def _show_block() -> None:
         import matplotlib.pyplot as plt
+
         plt.ioff()
         plt.show()
 
     return _sink, _close, _show_block
 
 
-def _progress_sink(progress: Progress, task_id: TaskID) -> Callable[[Dict[str, Any]], None]:
-    def _sink(event: Dict[str, Any]) -> None:
+def _progress_sink(progress: Progress, task_id: TaskID) -> Callable[[dict[str, Any]], None]:
+    def _sink(event: dict[str, Any]) -> None:
         event_type = event.get("event")
         if event_type == "start":
             progress.update(task_id, completed=0.0, description="Simulating")
@@ -128,13 +132,19 @@ def simulate(
     output: Path | None = typer.Option(None, help="Optional JSON file to store the final summary."),
     telemetry_log: Path | None = typer.Option(None, help="Write streamed telemetry (NDJSON) to this path."),
     show_progress: bool = typer.Option(True, "--progress/--no-progress", help="Display a live progress bar."),
-    live_plot: bool = typer.Option(False, "--live-plot/--no-live-plot", help="Show a live probe temperature plot (requires matplotlib)."),
-    live_plot_autoclose: bool = typer.Option(False, "--live-plot-autoclose/--keep-live-plot-open", help="Auto-close the live plot when the simulation ends (default: keep it open)."),
+    live_plot: bool = typer.Option(
+        False, "--live-plot/--no-live-plot", help="Show a live probe temperature plot (requires matplotlib)."
+    ),
+    live_plot_autoclose: bool = typer.Option(
+        False,
+        "--live-plot-autoclose/--keep-live-plot-open",
+        help="Auto-close the live plot when the simulation ends (default: keep it open).",
+    ),
 ) -> None:
     """Run a simulation defined by a scenario YAML."""
     config = ScenarioConfig.from_file(path)
     with ExitStack() as stack:
-        sinks: list[Callable[[Dict[str, Any]], None]] = []
+        sinks: list[Callable[[dict[str, Any]], None]] = []
         if telemetry_log is not None:
             _prepare_output_path(telemetry_log, "Telemetry log")
             log_handle = stack.enter_context(telemetry_log.open("w"))
@@ -171,7 +181,9 @@ def simulate(
 @mesh_app.command("build")
 def mesh_build(
     path: Path,
-    preview: Path | None = typer.Option(None, help="Optional path to export a preview mesh (format inferred from extension)."),
+    preview: Path | None = typer.Option(
+        None, help="Optional path to export a preview mesh (format inferred from extension)."
+    ),
 ) -> None:
     """Construct the geometry and generate a mesh without running the solver."""
     config = ScenarioConfig.from_file(path)
@@ -180,7 +192,10 @@ def mesh_build(
     console.print(f"Mesh generated at [bold]{mesh_result.mesh_path}[/bold]")
     quality = mesh_result.quality
     if quality:
-        console.print(f"Quality: min={quality.get('min', 0):.3f}, mean={quality.get('mean', 0):.3f}, cells={quality.get('count', 0)}")
+        console.print(
+            f"Quality: min={quality.get('min', 0):.3f}, mean={quality.get('mean', 0):.3f}, "
+            f"cells={quality.get('count', 0)}"
+        )
     console.print(f"Geometry elements: {len(geometry.elements)}")
     if preview:
         _prepare_output_path(preview, "Preview output")
@@ -197,7 +212,7 @@ def mesh_preview(mesh_path: Path, output: Path) -> None:
     console.print(f"Mesh preview written to [bold]{output}[/bold]")
 
 
-def _render_summary(result: Dict[str, Any]) -> None:
+def _render_summary(result: dict[str, Any]) -> None:
     table = Table(title="Simulation Summary")
     table.add_column("Field")
     table.add_column("Value")

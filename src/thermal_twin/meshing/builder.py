@@ -1,10 +1,10 @@
-﻿
 """gmsh-based mesh builder."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import gmsh
 import meshio
@@ -24,11 +24,11 @@ class MeshResult:
 
     mesh_path: Path
     mesh: meshio.Mesh
-    volume_groups: Dict[str, int]
-    surface_groups: Dict[str, int]
-    element_groups: Dict[str, int]
-    elements: Dict[str, ElementRecord]
-    quality: Dict[str, float]
+    volume_groups: dict[str, int]
+    surface_groups: dict[str, int]
+    element_groups: dict[str, int]
+    elements: dict[str, ElementRecord]
+    quality: dict[str, float]
 
 
 class MeshBuilder:
@@ -77,8 +77,8 @@ class MeshBuilder:
         finally:
             gmsh.finalize()
 
-    def _register_volume_groups(self, ctx: BuildContext) -> Dict[str, int]:
-        groups: Dict[str, int] = {}
+    def _register_volume_groups(self, ctx: BuildContext) -> dict[str, int]:
+        groups: dict[str, int] = {}
         for material, tags in ctx.volumes_by_material.items():
             unique = sorted(set(tags))
             if not unique:
@@ -88,8 +88,8 @@ class MeshBuilder:
             groups[material] = tag
         return groups
 
-    def _register_surface_groups(self, ctx: BuildContext) -> Dict[str, int]:
-        groups: Dict[str, int] = {}
+    def _register_surface_groups(self, ctx: BuildContext) -> dict[str, int]:
+        groups: dict[str, int] = {}
         for name, record in ctx.elements.items():
             surfaces = []
             for dimtag in record.dimtags:
@@ -102,8 +102,8 @@ class MeshBuilder:
             groups[name] = group
         return groups
 
-    def _register_element_groups(self, ctx: BuildContext) -> Dict[str, int]:
-        groups: Dict[str, int] = {}
+    def _register_element_groups(self, ctx: BuildContext) -> dict[str, int]:
+        groups: dict[str, int] = {}
         for name, record in ctx.elements.items():
             # Skip elements that already map to a material to avoid duplicate volume tagging.
             if record.element.material:
@@ -150,7 +150,7 @@ class MeshBuilder:
     def _fragment_elements(self, ctx: BuildContext) -> None:
         volumes: list[tuple[int, int]] = []
         owners: list[str] = []
-        priorities: Dict[str, int] = {}
+        priorities: dict[str, int] = {}
         for name, record in ctx.elements.items():
             priorities[name] = self._element_priority(record.element)
             for dimtag in record.dimtags:
@@ -160,8 +160,8 @@ class MeshBuilder:
         if not volumes:
             return
         _, maps = gmsh.model.occ.fragment(volumes, [])
-        fragments_by_owner: Dict[str, list[tuple[int, int]]] = {name: [] for name in ctx.elements}
-        for owner, fragment_list in zip(owners, maps):
+        fragments_by_owner: dict[str, list[tuple[int, int]]] = {name: [] for name in ctx.elements}
+        for owner, fragment_list in zip(owners, maps, strict=False):
             fragments_by_owner.setdefault(owner, []).extend(fragment_list)
         assigned: set[tuple[int, int]] = set()
         for name in sorted(priorities, key=lambda item: priorities[item], reverse=True):
@@ -178,10 +178,10 @@ class MeshBuilder:
             record.dimtags = kept + non_volumes
         ctx.rebuild_material_map()
 
-    def _evaluate_quality(self, min_threshold: float) -> Dict[str, float]:
+    def _evaluate_quality(self, min_threshold: float) -> dict[str, float]:
         """Compute mesh quality stats and enforce the threshold."""
         types, tag_lists, _ = gmsh.model.mesh.getElements(3)
-        min_quality = float('inf')
+        min_quality = float("inf")
         total = 0.0
         count = 0
         for tags in tag_lists:
@@ -191,17 +191,14 @@ class MeshBuilder:
             if len(qualities) == 0:
                 continue
             local_min = min(qualities)
-            if local_min < min_quality:
-                min_quality = local_min
+            min_quality = min(min_quality, local_min)
             total += sum(qualities)
             count += len(qualities)
-        if count == 0 or min_quality == float('inf'):
-            raise RuntimeError('Mesh did not produce any 3D elements to evaluate quality.')
+        if count == 0 or min_quality == float("inf"):
+            raise RuntimeError("Mesh did not produce any 3D elements to evaluate quality.")
         mean_quality = total / count
         if min_quality < min_threshold:
             raise ValueError(
                 f"Mesh minimum quality {min_quality:.3f} is below the required threshold {min_threshold:.3f}"
             )
         return {"min": float(min_quality), "mean": float(mean_quality), "count": int(count)}
-
-
