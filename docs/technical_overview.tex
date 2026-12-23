@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\graphicspath{{figures/}}
+
+\title{Thermal Twin: a Configurable Digital Twin for\\Thermal Energy Storage Block Assemblies\\[0.5em]\large Technical Overview}
+\author{Alexandros Kinanis}
+\date{February 2026}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+Thermal Twin is a configurable, scenario-driven simulation framework that predicts the transient temperature
+field inside composite heated assemblies: geopolymer storage blocks, embedded heater rods, bedding and contact
+media, and external insulation. The pipeline couples
+(1) parametric CAD construction and unstructured tetrahedral meshing with \texttt{gmsh},
+(2) a transient heat-diffusion solve with FiPy (finite volume method), and
+(3) streamed probe telemetry and plotting for direct comparison against thermocouple measurements.
+
+A physical test article is described by a \textbf{geometry JSON} (volumes and regions) and a
+\textbf{scenario YAML} (heater schedule, boundary losses, probes, mesh sizes). Temperature-dependent material
+properties live in \texttt{materials.json}. New experimental configurations (single block, multi-block stacks,
+different insulation systems) are therefore set up without touching solver code.
+
+\section{Software Architecture}
+\begin{itemize}
+  \item \textbf{Geometry} (\texttt{geometry/elements.py}): a registry of element builders on the gmsh
+        OpenCASCADE kernel: \texttt{block}, \texttt{cylinder}, \texttt{shell} (insulation wrapped around a
+        target, optionally on selected faces only) and \texttt{helix\_pipe} (a disk swept along a spline helix).
+  \item \textbf{Meshing} (\texttt{meshing/builder.py}): boolean fragmentation into non-overlapping volumes,
+        ownership resolved by element priority (heater $>$ bedding $>$ pipe $>$ air gap $>$ block $>$ container),
+        physical groups for materials and boundaries, local refinement around rods and pipes, and a
+        gmsh element-quality gate.
+  \item \textbf{Solver} (\texttt{solver/core.py}): loads the mesh into FiPy, assembles per-cell material fields,
+        applies heater and boundary conditions, advances implicitly in time and streams telemetry events.
+  \item \textbf{Scenarios and CLI} (\texttt{scenarios/}, \texttt{cli.py}): Pydantic-validated configuration
+        and a Typer command line with progress bar, NDJSON telemetry log and optional live probe plot.
+  \item \textbf{Analysis} (\texttt{analysis/}): telemetry plotting and RMSE comparison against logged data.
+\end{itemize}
+
+\section{Physics Model}
+\subsection{Transient heat diffusion}
+In each solid region the temperature obeys
+\begin{equation}
+\rho c_p \frac{\partial T}{\partial t} = \nabla \cdot (k\nabla T) + q,
+\end{equation}
+with density $\rho$, specific heat $c_p$, conductivity $k$ and volumetric source $q$. Where only the thermal
+diffusivity $\alpha$ is known, conductivity is recovered as $k = \alpha\rho c_p$.
+
+\subsection{Heater schedule}
+The heater is imposed as a Dirichlet temperature constraint on the heater cells (so $q=0$), matching
+experiments in which the heater temperature is controlled. The setpoint ramps linearly from ambient:
+\begin{equation}
+T_h(t) =
+\begin{cases}
+T_\infty + (T_{\max} - T_\infty)\, t/t_{\mathrm{ramp}}, & t < t_{\mathrm{ramp}},\\
+T_{\max}, & t_{\mathrm{ramp}} \le t < t_{\mathrm{off}},\\
+T_\infty, & t \ge t_{\mathrm{off}}.
+\end{cases}
+\end{equation}
+Unmodelled losses (leads, fixtures, imperfect coupling) can be absorbed into an effective setpoint
+$T_{\max,\mathrm{eff}} = \eta_h T_{\max}$ until measured heater temperatures are available.
+
+\subsection{Boundary losses}
+Exposed faces lose heat by convection and radiation, modelled as a Robin condition
+\begin{equation}
+- k_{\mathrm{face}}\,\mathbf{n}\cdot\nabla T = (h + h_{\mathrm{rad}})\,(T - T_\infty),
+\qquad h_{\mathrm{rad}} = 4\sigma\varepsilon T_\infty^3 ,
+\end{equation}
+using the linearised radiation coefficient. Each boundary face contributes an implicit sink to its adjacent cell,
+scaled by face area over cell volume. Face filters (\texttt{+x}, \dots, \texttt{-z}) allow, for example,
+a higher coefficient on the upward-facing top surface.
+
+\subsection{Imperfect contact}
+Joints between blocks are represented by thin, explicitly meshed low-conductivity volumes (\texttt{air\_gap})
+or separator layers. This keeps contact resistance configurable and calibratable without a dedicated
+contact-conductance model.
+
+\section{Numerical Method}
+The equation is discretised with FiPy finite volumes on unstructured tetrahedra and integrated with an implicit
+(backward Euler) transient term, solved with a preconditioned conjugate-gradient method. Implicit stepping keeps
+the scheme stable for the large material contrasts involved (metal heater, ceramic block, mineral-wool
+insulation). Degenerate cell-to-cell distances occasionally produced by unstructured meshing are floored before
+assembly to prevent divisions by zero. Mesh adequacy is judged by gmsh quality statistics, by the stability of
+gradients near the heater under refinement, and by the insensitivity of probe time-to-temperature to further
+refinement.
+
+\section{Usage}
+\begin{lstlisting}
+pip install -e ".[dev]"
+
+# mesh only, with a ParaView-readable preview
+thermal-twin mesh build configs/scenarios/baseline_1L.yml --preview outputs/meshes/baseline_1L.vtu
+
+# full transient run with streamed telemetry and a live probe plot
+thermal-twin simulate configs/scenarios/3x3_block_rockwool.yml \
+  --telemetry-log outputs/runs/3x3.ndjson --output outputs/runs/3x3.json --live-plot
+
+# publication-style plot of the telemetry
+python -m thermal_twin.analysis.plot_telemetry outputs/runs/3x3.ndjson --save 3x3.png --time-units h
+\end{lstlisting}
+
+\section{Results}
+\subsection{Single insulated block}
+A $10\times10\times25$\,cm geopolymer block with a central nichrome heater rod in a brick-powder bedding, wrapped
+in a ceramic-fibre blanket. These runs were used to calibrate bedding conductivity and convective losses against
+400--700\,$^{\circ}$C heater tests.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{single_block.png}\hfill
+  \includegraphics[width=0.43\textwidth]{single_block_1L_700C_results.png}
+  \caption{Single block geometry (left) and simulated probe response for the 700\,$^{\circ}$C case (right).}
+\end{figure}
+
+\subsection{Four-block bare stack}
+Four 30\,cm blocks forming a 120\,cm column, exposed to ambient, with thin low-$k$ layers at each joint.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{four_blocks.png}\hfill
+  \includegraphics[width=0.43\textwidth]{four_blocks_naked_600C_results.png}
+  \caption{Four-block geometry with internal contact layers (left) and probe response for a 600\,$^{\circ}$C
+  heater target (right).}
+\end{figure}
+
+\subsection{3\,$\times$\,3 block array in stone-wool insulation}
+A $3\times3$ array of geopolymer blocks (the central block without a heater) inside a 10\,cm stone-wool
+enclosure, meshed at 10\,mm with 2\,mm refinement at the heater rods ($\approx$1.4\,M cells). The heaters ramp to
+700\,$^{\circ}$C in 5\,min and switch off after 3\,h; the run covers 24\,h with a 120\,s step. Side faces use
+$h = \SI{12}{W/m^2K}$ and the top face $h = \SI{16}{W/m^2K}$, with $\varepsilon = 0.9$, within published
+natural-convection ranges for a partially enclosed laboratory setting. Probes T1 and T3 sit on internal block
+interfaces, T2 inside the heater-free block and T4 at the block--insulation interface.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\textwidth]{3x3_block_rockwool_mesh.png}\hfill
+  \includegraphics[width=0.49\textwidth]{3x3_block_rockwool_slice_xy.png}
+  \caption{3\,$\times$\,3 assembly mesh (left) and mid-plane slice with probe locations T1--T4 (right).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\textwidth]{3x3_block_rockwool_results.png}
+  \caption{Simulated probe temperatures over 24\,h. The interface probes peak near 480\,$^{\circ}$C at heater
+  shut-off; the heater-free interior lags and peaks lower; all probes relax towards ambient by 24\,h.}
+\end{figure}
+
+\subsection{Pilot-scale stack}
+A $3\times3$ grid of four-block columns ($31\times31\times120$\,cm) with geopolymer separator layers, a central
+helical stainless-steel pipe (12 turns) and a 5\,cm rock-wool shell. The thin separators and the swept pipe make
+this the most demanding geometry: it meshes to $\approx$1.55\,M cells with minimum element quality 0.088.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{pilot_scheme.png}
+  \caption{Pilot-scale geometry: separator layers, central helical pipe and rock-wool shell.}
+\end{figure}
+
+\section{Limitations and Extensions}
+\begin{itemize}
+  \item Radiation is linearised about ambient; a full $\sigma\varepsilon(T^4 - T_\infty^4)$ term would improve
+        accuracy at the highest surface temperatures.
+  \item Contact resistance is represented by explicit low-$k$ volumes rather than an interface conductance model.
+  \item The heater is temperature-driven; a power-driven source would allow electrical-input calibration.
+  \item Automated parameter fitting ($h$, $\varepsilon$, bedding and gap conductivity) against logged
+        thermocouple data is the natural next step.
+\end{itemize}
+
+\end{document}
