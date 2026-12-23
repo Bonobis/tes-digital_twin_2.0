@@ -39,6 +39,11 @@ A physical test article is described by a \textbf{geometry JSON} (volumes and re
 properties live in \texttt{materials.json}. New experimental configurations (single block, multi-block stacks,
 different insulation systems) are therefore set up without touching solver code.
 
+The experimental validation of the model is reported in: Georgiou, L., Kinanis, A., et al. (2026). Modular
+high-temperature geopolymer thermal energy storage: experimental validation and 3D modelling.
+\emph{International Journal of Sustainable Engineering}, 19(1).
+\url{https://doi.org/10.1080/19397038.2026.2740766}
+
 \section{Software Architecture}
 \begin{itemize}
   \item \textbf{Geometry} (\texttt{geometry/elements.py}): a registry of element builders on the gmsh
@@ -87,6 +92,11 @@ Exposed faces lose heat by convection and radiation, modelled as a Robin conditi
 using the linearised radiation coefficient. Each boundary face contributes an implicit sink to its adjacent cell,
 scaled by face area over cell volume. Face filters (\texttt{+x}, \dots, \texttt{-z}) allow, for example,
 a higher coefficient on the upward-facing top surface.
+
+Two boundary types are available: \texttt{convection} applies $h$ alone, while \texttt{radiation} adds
+$h_{\mathrm{rad}}$. The included scenarios use \texttt{convection}, so their $h$ values are effective coefficients
+that absorb radiative exchange and were calibrated against measured cooling; the \texttt{emissivity} field is not
+used in that mode.
 
 \subsection{Imperfect contact}
 Joints between blocks are represented by thin, explicitly meshed low-conductivity volumes (\texttt{air\_gap})
@@ -145,8 +155,8 @@ Four 30\,cm blocks forming a 120\,cm column, exposed to ambient, with thin low-$
 A $3\times3$ array of geopolymer blocks (the central block without a heater) inside a 10\,cm stone-wool
 enclosure, meshed at 10\,mm with 2\,mm refinement at the heater rods ($\approx$1.4\,M cells). The heaters ramp to
 700\,$^{\circ}$C in 5\,min and switch off after 3\,h; the run covers 24\,h with a 120\,s step. Side faces use
-$h = \SI{12}{W/m^2K}$ and the top face $h = \SI{16}{W/m^2K}$, with $\varepsilon = 0.9$, within published
-natural-convection ranges for a partially enclosed laboratory setting. Probes T1 and T3 sit on internal block
+$h = \SI{12}{W/m^2K}$ and the top face $h = \SI{16}{W/m^2K}$ as effective (convection-only) coefficients,
+within published natural-convection ranges for a partially enclosed laboratory setting. Probes T1 and T3 sit on internal block
 interfaces, T2 inside the heater-free block and T4 at the block--insulation interface.
 
 \begin{figure}[H]

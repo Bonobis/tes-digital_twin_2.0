@@ -8,6 +8,10 @@ assemblies: geopolymer blocks with embedded heater rods, contact layers and mine
 You describe a test rig in JSON and YAML; Thermal Twin builds the CAD, meshes it, solves the transient
 heat equation and streams virtual thermocouple readings that can be compared directly with lab measurements.
 
+> **Related publication:** Georgiou, L., Kinanis, A., et al. (2026). Modular high-temperature geopolymer thermal
+> energy storage: experimental validation and 3D modelling. *International Journal of Sustainable Engineering*,
+> 19(1). https://doi.org/10.1080/19397038.2026.2740766
+
 <table>
   <tr>
     <td><img src="docs/figures/3x3_block_rockwool_mesh.png" alt="Tetrahedral mesh of a 3x3 geopolymer block array with heater rods inside a stone-wool enclosure" width="430"></td>
@@ -54,6 +58,11 @@ $$\rho c_p \frac{\partial T}{\partial t} = \nabla\cdot(k\nabla T)$$
 with heater cells held at a ramped setpoint $T_h(t)$ and exposed faces losing heat through
 
 $$-k\,\mathbf{n}\cdot\nabla T = \left(h + 4\sigma\varepsilon T_\infty^3\right)(T - T_\infty).$$
+
+Boundaries come in two types: `convection` applies $h$ alone, and `radiation` adds the linearised term
+$4\sigma\varepsilon T_\infty^3$. The included scenarios use `convection`, so their $h$ values are effective
+coefficients calibrated against measured cooling and the `emissivity` field is not used. Set `type: radiation` on
+a boundary to add the linearised radiation term explicitly.
 
 Imperfect block-to-block contact is represented by thin, explicitly meshed low-conductivity layers.
 The full derivation, numerical choices and results are in the
@@ -131,7 +140,8 @@ Geometry elements are declared in the same spirit:
 
 The model was calibrated against thermocouple logs from laboratory heater tests (400–700 °C, single- and
 double-insulated blocks, bare multi-block columns). Those datasets belong to the wider research project and are
-not published here; they are available on request. `thermal_twin.analysis.DataComparator` loads logger exports
+not published here; they are available on request. The experimental validation is reported in the
+[related publication](https://doi.org/10.1080/19397038.2026.2740766). `thermal_twin.analysis.DataComparator` loads logger exports
 and computes the RMSE against simulated probes.
 
 ## Repository layout
