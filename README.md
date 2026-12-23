@@ -171,6 +171,6 @@ ruff check . && ruff format --check .
 
 ## Author
 
-Alexandros Kinanis: design and implementation of the geometry, meshing, solver and tooling (2025–2026).
+Alexandros Kinanis: design and implementation of the geometry, meshing, solver and tooling.
 
-Copyright © 2025–2026 RTD TALOS Ltd. All rights reserved; see [LICENSE](LICENSE) for terms of use.
+Copyright © RTD TALOS Ltd. All rights reserved; see [LICENSE](LICENSE) for terms of use.
